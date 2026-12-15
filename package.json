@@ -1,0 +1,39 @@
+{
+  "name": "pastry-calculator",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:worker": "wrangler dev",
+    "build": "tsc -p . && tsc -p worker && vite build",
+    "preview": "npm run build && wrangler dev",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "deploy": "npm run build && wrangler d1 migrations apply pastry-db --remote && wrangler deploy",
+    "add-items": "tsx scripts/add-items.ts remote",
+    "add-items:local": "tsx scripts/add-items.ts local",
+    "backup": "tsx scripts/backup.ts",
+    "set-pin": "tsx scripts/set-pin.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.63.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}

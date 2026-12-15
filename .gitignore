@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+backups/
+*.log
+.DS_Store
+tests/e2e/shots/
+*.tsbuildinfo

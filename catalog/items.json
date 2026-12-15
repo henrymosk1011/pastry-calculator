@@ -1,0 +1,27 @@
+{
+  "ingredients": [
+    { "id": "butter", "name": "Butter", "price": 7, "packAmount": 16, "packUnit": "oz", "art": "butter" },
+    { "id": "cottage-cheese", "name": "Cottage cheese", "price": 5, "packAmount": 16, "packUnit": "oz", "art": "tub" },
+    { "id": "vanilla-sugar", "name": "Vanilla sugar", "price": 4, "packAmount": 6, "packUnit": "each", "countWord": "packet", "art": "packet" },
+    { "id": "baking-powder", "name": "Baking powder", "price": 3, "packAmount": 8.1, "packUnit": "oz", "gramsPerTsp": 4.6, "art": "tin" },
+    { "id": "flour", "name": "Flour", "price": 5, "packAmount": 5, "packUnit": "lb", "art": "flour" },
+    { "id": "sugar", "name": "Sugar", "price": 4, "packAmount": 4, "packUnit": "lb", "gramsPerTbsp": 12.5, "art": "sugar" }
+  ],
+  "pastries": [
+    {
+      "id": "cheese-roll",
+      "name": "Cheese roll",
+      "art": "roll",
+      "makes": 32,
+      "quick": [10, 16, 20, 32],
+      "lines": [
+        { "ingredientId": "butter", "amount": 80, "unit": "g", "max": 200, "step": 20 },
+        { "ingredientId": "cottage-cheese", "amount": 200, "unit": "g", "max": 400, "step": 50 },
+        { "ingredientId": "vanilla-sugar", "amount": 1, "unit": "each", "max": 4, "step": 1 },
+        { "ingredientId": "baking-powder", "amount": 1, "unit": "tsp", "max": 4, "step": 0.5 },
+        { "ingredientId": "flour", "amount": 200, "unit": "g", "max": 500, "step": 50 },
+        { "ingredientId": "sugar", "amount": 4, "unit": "tbsp", "max": 8, "step": 1 }
+      ]
+    }
+  ]
+}

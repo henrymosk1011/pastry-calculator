@@ -68,8 +68,8 @@ To change something she already has, change it in the site itself.
 4. 1 oz = 28.3495 g. 1 lb = 453.592 g.
 5. Baking powder 4.6 g per tsp. Sugar 12.5 g per tbsp.
    Other spoon and cup weights are in `shared/common-ingredients.json`.
-6. Amounts are always stored for a single batch. Double and Triple multiply at the end.
-7. Double and Triple multiply all ingredients, the pastry count, and the slider ranges and steps.
+6. Amounts are always stored for a single batch (1x). 2x and 3x multiply at the end.
+7. 2x and 3x multiply all ingredients, the pastry count, and the slider ranges and steps.
 8. Changing only "How many am I making?" never changes ingredients.
 
 These six results must always hold (`tests/math.test.ts` and the browser tests check them):
@@ -96,6 +96,17 @@ These six results must always hold (`tests/math.test.ts` and the browser tests c
 10. Simple illustrations until she uploads her own photos.
     Never use photos from store or brand websites.
 11. Photos are shrunk to under 300 KB in the browser before upload. The Worker refuses larger ones.
+
+## Wording rules
+
+Her English is limited. All words on screen must be very easy.
+
+1. Short sentences. Common words. One idea per sentence.
+2. Use digits, not number words: "1 pastry", not "one pastry".
+3. No idioms or phrasal verbs when a plain word works: "Remove", not "Take out".
+4. Batch size buttons say "1x", "2x", "3x" with "makes 32" under each. Never Single, Double, Triple.
+5. An amount and its unit stay together on one line: "200 g".
+6. Labels and buttons should fit on one line on a phone. The browser tests check the main ones.
 
 ## Saving rules
 

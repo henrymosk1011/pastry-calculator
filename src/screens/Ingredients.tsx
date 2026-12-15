@@ -1,5 +1,5 @@
 // Screen 3: My ingredients and prices.
-// Tap an ingredient to change its price or package size. Every pastry updates right away.
+// Tap an ingredient to change the price or the package size. Every pastry updates right away.
 
 import { useState } from 'react';
 import { centsOrDollars, packageText, unitWord } from '../../shared/format.ts';
@@ -20,12 +20,12 @@ function pastriesUsing(ingredientId: string, pastries: Record<string, Pastry>): 
 
 export function removeIngredient(ing: Ingredient) {
   saveIngredient(ing.id, { deletedAt: Date.now() });
-  showToast(`${ing.name} was removed.`, 'Put it back', () => saveIngredient(ing.id, { deletedAt: null }));
+  showToast(`${ing.name} was removed.`, 'Undo', () => saveIngredient(ing.id, { deletedAt: null }));
 }
 
 export function removePastry(pastry: Pastry) {
   savePastry(pastry.id, { deletedAt: Date.now() });
-  showToast(`${pastry.name} was removed.`, 'Put it back', () => savePastry(pastry.id, { deletedAt: null }));
+  showToast(`${pastry.name} was removed.`, 'Undo', () => savePastry(pastry.id, { deletedAt: null }));
 }
 
 export function IngredientsPage() {
@@ -40,7 +40,7 @@ export function IngredientsPage() {
   return (
     <>
       <Screen title="My ingredients and prices" back={{ to: '/', label: 'My pastries' }} wideClass="max-w-5xl">
-        <p className="mb-4 text-lg text-soft">Tap an ingredient to change its price or package size.</p>
+        <p className="mb-4 text-lg text-soft">Tap an ingredient to change the price or the package size.</p>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {mine.map((ing) => (
             <li key={ing.id}>
@@ -74,17 +74,17 @@ export function IngredientsPage() {
             <div id="removed">
               <SectionTitle>Removed</SectionTitle>
             </div>
-            <p className="mb-3 text-lg text-soft">Nothing is gone for good. Tap Put back to use it again.</p>
+            <p className="mb-3 text-lg text-soft">You removed these. Tap Use again if you want one back.</p>
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {removedIngredients.map((ing) => (
                 <li key={ing.id} className="flex items-center gap-3 rounded-2xl border border-line bg-paper p-2 pl-4">
                   <span className="min-w-0 flex-1 text-lg font-semibold">{ing.name}</span>
                   <Button
-                    aria-label={`Put back ${ing.name}`}
+                    aria-label={`Use ${ing.name} again`}
                     onClick={() => saveIngredient(ing.id, { deletedAt: null })}
                     data-testid={`restore-${ing.id}`}
                   >
-                    Put back
+                    Use again
                   </Button>
                 </li>
               ))}
@@ -92,11 +92,11 @@ export function IngredientsPage() {
                 <li key={pastry.id} className="flex items-center gap-3 rounded-2xl border border-line bg-paper p-2 pl-4">
                   <span className="min-w-0 flex-1 text-lg font-semibold">{pastry.name} (pastry)</span>
                   <Button
-                    aria-label={`Put back ${pastry.name}`}
+                    aria-label={`Use ${pastry.name} again`}
                     onClick={() => savePastry(pastry.id, { deletedAt: null })}
                     data-testid={`restore-${pastry.id}`}
                   >
-                    Put back
+                    Use again
                   </Button>
                 </li>
               ))}
@@ -145,14 +145,15 @@ export function IngredientEdit({ id }: { id: string }) {
         <div className="space-y-5">
           <Card>
             <label htmlFor="ingredient-price" className="block text-xl font-bold">
-              Price of one package
+              Price of 1 package
             </label>
             <NumberField
               id="ingredient-price"
-              label="Price of one package, in dollars"
+              label="Price of 1 package, in dollars"
               value={ing.price}
               onChange={(v) => v != null && saveIngredient(id, { price: v })}
               before="$"
+              money
               className="mt-2 max-w-56 text-2xl"
               testId="ingredient-price"
             />
@@ -160,11 +161,11 @@ export function IngredientEdit({ id }: { id: string }) {
 
           <Card>
             <label htmlFor="ingredient-size" className="block text-xl font-bold">
-              How much is in one package
+              How much is in 1 package
             </label>
             <NumberField
               id="ingredient-size"
-              label="How much is in one package"
+              label="How much is in 1 package"
               value={ing.packAmount}
               onChange={(v) => v != null && v > 0 && saveIngredient(id, { packAmount: v })}
               after={unitWord(ing.packUnit, ing.packAmount, ing)}
@@ -174,7 +175,7 @@ export function IngredientEdit({ id }: { id: string }) {
             {units.length > 1 && (
               <div className="mt-3">
                 <Choices<Unit>
-                  label="Package measured in"
+                  label="Unit on the package"
                   value={ing.packUnit}
                   onChange={(unit) => saveIngredient(id, { packUnit: unit })}
                   options={units.map((unit) => ({ value: unit, label: unitName(unit, ing) }))}
@@ -202,7 +203,7 @@ export function IngredientEdit({ id }: { id: string }) {
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-lg text-soft">These update as soon as you change the price.</p>
+            <p className="mt-2 text-lg text-soft">These costs change right away when you change the price.</p>
           </Card>
 
           <Card>
@@ -228,14 +229,14 @@ export function IngredientEdit({ id }: { id: string }) {
 
           <Card>
             <h2 className="text-xl font-bold">Photo</h2>
-            <p className="mt-1 text-lg text-soft">Use a photo of the exact package you buy.</p>
+            <p className="mt-1 text-lg text-soft">Take a photo of the package you buy.</p>
             <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start">
               <Picture photoId={ing.photoId} art={ing.art} className="h-44 w-44 shrink-0 self-center rounded-3xl" />
               <div className="flex-1">
                 <PhotoButtons onPhoto={(photoId) => saveIngredient(id, { photoId })}>
                   {ing.photoId && (
                     <Button onClick={() => saveIngredient(id, { photoId: null })} data-testid="use-drawing">
-                      Use the drawing instead
+                      Use the drawing
                     </Button>
                   )}
                 </PhotoButtons>
@@ -256,8 +257,8 @@ export function IngredientEdit({ id }: { id: string }) {
         title={`Remove ${ing.name}?`}
         detail={
           usedIn.length > 0
-            ? `It is used in: ${usedIn.map((p) => p.name).join(', ')}. It will be left out of the cost. You can put it back any time.`
-            : 'You can put it back any time.'
+            ? `It is used in: ${usedIn.map((p) => p.name).join(', ')}. The cost will not count it. You can bring it back later.`
+            : 'You can bring it back later.'
         }
         yes="Yes, remove it"
         no="No, keep it"

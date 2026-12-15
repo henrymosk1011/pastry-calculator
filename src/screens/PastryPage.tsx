@@ -46,7 +46,7 @@ function IngredientCard({ pastry, row, batch }: { pastry: Pastry; row: LineResul
         type="button"
         role="switch"
         aria-checked={row.included}
-        aria-label={`${ing.name}. ${row.included ? 'Included. Tap to leave out.' : 'Left out. Tap to include.'}`}
+        aria-label={`${ing.name}. ${row.included ? 'Used. Tap to not use it.' : 'Not used. Tap to use it.'}`}
         onClick={toggle}
         data-testid={`toggle-${id}`}
         className="flex w-full items-stretch gap-3 rounded-3xl p-3 text-left active:bg-sand"
@@ -67,7 +67,7 @@ function IngredientCard({ pastry, row, batch }: { pastry: Pastry; row: LineResul
             >
               {row.included && <CheckIcon size={22} />}
             </span>
-            {row.included ? 'Included' : 'Left out'}
+            {row.included ? 'Used' : 'Not used'}
           </span>
         </span>
       </button>
@@ -87,7 +87,6 @@ function IngredientCard({ pastry, row, batch }: { pastry: Pastry; row: LineResul
               value={row.amount}
               onChange={(v) => v != null && setAmount(v)}
               after={word}
-              stacked
               className="min-w-0 flex-1"
               testId={`amount-${id}`}
             />
@@ -112,7 +111,7 @@ function IngredientCard({ pastry, row, batch }: { pastry: Pastry; row: LineResul
           />
           {row.cost == null && (
             <p className="mt-2 text-lg text-ink">
-              This amount cannot be compared with the package size. Check the package under My ingredients and prices.
+              The cost is not known. Please check the package size in My ingredients and prices.
             </p>
           )}
         </div>
@@ -163,7 +162,7 @@ export function PastryPage({ id }: { id: string }) {
               </div>
               <Card>
                 <div className="flex items-stretch gap-2">
-                  <StepButton direction={-1} word="Fewer" label="Make one fewer" onPress={() => setCount(count - 1)} testId="count-less" />
+                  <StepButton direction={-1} word="Less" label="Make 1 less" onPress={() => setCount(count - 1)} testId="count-less" />
                   <NumberField
                     label="How many am I making"
                     value={count}
@@ -173,7 +172,7 @@ export function PastryPage({ id }: { id: string }) {
                     className="min-w-0 flex-1 text-2xl"
                     testId="count"
                   />
-                  <StepButton direction={1} word="More" label="Make one more" onPress={() => setCount(count + 1)} testId="count-more" />
+                  <StepButton direction={1} word="More" label="Make 1 more" onPress={() => setCount(count + 1)} testId="count-more" />
                 </div>
                 <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Quick choices for how many">
                   {pastry.quick.map((q) => {
@@ -206,19 +205,29 @@ export function PastryPage({ id }: { id: string }) {
               <Card>
                 <Choices<Batch>
                   label="Batch size"
+                  compact
                   value={batch}
                   onChange={(next) => change(pastry, (w) => ({ ...w, batch: next }))}
-                  options={[
-                    { value: 1, label: 'Single' },
-                    { value: 2, label: 'Double' },
-                    { value: 3, label: 'Triple' },
-                  ]}
+                  options={([1, 2, 3] as const).map((times) => {
+                    const makes = Math.round((count / batch) * times);
+                    return {
+                      value: times,
+                      label: (
+                        <>
+                          <span className="block text-3xl font-bold leading-none">{times}x</span>
+                          <span className="mt-1 block text-base font-normal" data-testid={`batch-makes-${times}`}>
+                            makes <span className="font-semibold">{makes}</span>
+                          </span>
+                        </>
+                      ),
+                    };
+                  })}
                   testId="batch"
                 />
                 <p className="mt-3 text-lg text-soft">
                   {batch === 1
-                    ? 'Double and Triple multiply every ingredient and how many you make.'
-                    : `${batch === 2 ? 'Double' : 'Triple'} is ${batch} times every ingredient, and ${batch} times as many.`}
+                    ? '2x means 2 times all ingredients. You also make 2 times more.'
+                    : `${batch}x means ${batch} times all ingredients. You also make ${batch} times more.`}
                 </p>
               </Card>
             </section>
@@ -236,7 +245,7 @@ export function PastryPage({ id }: { id: string }) {
 
               {changed && (
                 <div className="mt-4 rounded-3xl border-2 border-accent bg-tint p-4" data-testid="recipe-changed">
-                  <p className="text-lg font-semibold">These amounts are different from your saved recipe.</p>
+                  <p className="text-lg font-semibold">These amounts are not the same as your saved recipe.</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     <Button kind="primary" onClick={saveAsRecipe} data-testid="save-recipe">
                       Save as my recipe
@@ -255,42 +264,43 @@ export function PastryPage({ id }: { id: string }) {
               </div>
               <Card>
                 <label htmlFor="sell-price" className="block text-lg font-semibold">
-                  I sell one pastry for
+                  My price for 1 pastry
                 </label>
                 <NumberField
                   id="sell-price"
-                  label="Selling price for one pastry, in dollars"
+                  label="My price for 1 pastry, in dollars"
                   value={result.price}
                   onChange={(v) => change(pastry, (w) => ({ ...w, price: v }))}
                   before="$"
                   canBeEmpty
+                  money
                   placeholder="0.00"
                   className="mt-2 max-w-56 text-2xl"
                   testId="price"
                 />
                 {result.price == null || result.keepEach == null || result.keepBatch == null ? (
                   <p className="mt-3 text-lg text-soft">
-                    Type a price to see what you keep. One pastry costs you {centsOrDollars(result.each)} to make.
+                    Type your price here. Then you see how much money you keep. 1 pastry costs {centsOrDollars(result.each)} to make.
                   </p>
                 ) : (
                   <div className="mt-4" data-testid="keep">
-                    <p className="text-lg font-semibold">{result.keepEach < 0 ? 'What you lose' : 'What you keep'}, after ingredients</p>
+                    <p className="text-lg font-semibold">{result.keepEach < 0 ? 'Money I lose' : 'Money I keep'}, after ingredients</p>
                     <dl className="mt-2 grid grid-cols-2 gap-2">
                       <div className="rounded-2xl bg-sand p-3">
-                        <dt className="text-lg text-soft">Per pastry</dt>
+                        <dt className="text-base text-soft">From 1 pastry</dt>
                         <dd className="text-3xl font-bold" data-testid="keep-each">
                           {centsOrDollars(result.keepEach)}
                         </dd>
                       </div>
                       <div className="rounded-2xl bg-sand p-3">
-                        <dt className="text-lg text-soft">Per batch of {plainNumber(count, 0)}</dt>
+                        <dt className="text-base text-soft">From all {plainNumber(count, 0)}</dt>
                         <dd className="text-3xl font-bold" data-testid="keep-batch">
                           {dollars(result.keepBatch)}
                         </dd>
                       </div>
                     </dl>
                     {result.keepEach < 0 && (
-                      <p className="mt-3 text-lg text-ink">This price is less than the ingredients cost.</p>
+                      <p className="mt-3 text-lg text-ink">This price is too low. The ingredients cost more than this.</p>
                     )}
                   </div>
                 )}
@@ -299,10 +309,10 @@ export function PastryPage({ id }: { id: string }) {
 
             <section aria-label="More for this pastry" className="grid gap-2 sm:grid-cols-2">
               <Link to={`/pastry/${pastry.id}/add`} className={buttonClass('secondary')} data-testid="add-to-pastry">
-                Add an ingredient to this pastry
+                Add an ingredient
               </Link>
               <Link to={`/pastry/${pastry.id}/edit`} className={buttonClass('secondary')} data-testid="edit-pastry">
-                Change name, photo, or ingredients
+                Change this pastry
               </Link>
             </section>
           </div>

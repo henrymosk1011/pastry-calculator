@@ -55,7 +55,7 @@ export function PastryEdit({ id }: { id: string }) {
                 <PhotoButtons onPhoto={(photoId) => savePastry(id, { photoId })}>
                   {pastry.photoId && (
                     <Button onClick={() => savePastry(id, { photoId: null })} data-testid="use-drawing">
-                      Use the drawing instead
+                      Use the drawing
                     </Button>
                   )}
                 </PhotoButtons>
@@ -74,15 +74,15 @@ export function PastryEdit({ id }: { id: string }) {
                     <span className="min-w-0 flex-1 text-lg">
                       <span className="font-semibold">{ing.name}</span>, {amountText(line.amount, line.unit, ing)}
                     </span>
-                    <Button aria-label={`Take out ${ing.name}`} onClick={() => setTakeOut(line)} data-testid={`take-out-${ing.id}`}>
-                      Take out
+                    <Button aria-label={`Remove ${ing.name}`} onClick={() => setTakeOut(line)} data-testid={`take-out-${ing.id}`}>
+                      Remove
                     </Button>
                   </li>
                 );
               })}
             </ul>
             <Button className="mt-3 w-full" onClick={() => go(`/pastry/${id}/add`)} data-testid="add-to-pastry">
-              Add an ingredient to this pastry
+              Add an ingredient
             </Button>
           </Card>
 
@@ -97,9 +97,9 @@ export function PastryEdit({ id }: { id: string }) {
 
       <Confirm
         open={takeOut != null}
-        title={`Take ${takeOutName} out of ${pastry.name}?`}
-        detail="It stays in your ingredients list. You can put it back."
-        yes="Yes, take it out"
+        title={`Remove ${takeOutName} from ${pastry.name}?`}
+        detail="It stays in My ingredients. You can add it again later."
+        yes="Yes, remove it"
         no="No, keep it"
         onNo={() => setTakeOut(null)}
         onYes={() => {
@@ -107,13 +107,13 @@ export function PastryEdit({ id }: { id: string }) {
           const gone = takeOut!;
           setTakeOut(null);
           savePastry(id, { lines: before.filter((line) => line.ingredientId !== gone.ingredientId) });
-          showToast(`${takeOutName} was taken out.`, 'Put it back', () => savePastry(id, { lines: before }));
+          showToast(`${takeOutName} was removed.`, 'Undo', () => savePastry(id, { lines: before }));
         }}
       />
       <Confirm
         open={askRemove}
         title={`Remove ${pastry.name}?`}
-        detail="You can put it back any time, under My ingredients and prices."
+        detail="You can bring it back later, in My ingredients and prices."
         yes="Yes, remove it"
         no="No, keep it"
         onNo={() => setAskRemove(false)}

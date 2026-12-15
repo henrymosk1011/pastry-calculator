@@ -25,15 +25,15 @@ export function PinScreen() {
       const left = result.triesLeft;
       setMessage(
         left == null
-          ? 'That PIN is not right. Please try again.'
-          : `That PIN is not right. You have ${left} ${left === 1 ? 'try' : 'tries'} left.`,
+          ? 'Wrong PIN. Please try again.'
+          : `Wrong PIN. You have ${left} ${left === 1 ? 'try' : 'tries'} left.`,
       );
     } else if (result.reason === 'locked') {
       setMessage(`Too many wrong tries. Please wait ${result.minutes} ${result.minutes === 1 ? 'minute' : 'minutes'} and try again.`);
     } else if (result.reason === 'offline') {
-      setMessage('No internet right now. Please try again when you are online.');
+      setMessage('No internet now. Please try again later.');
     } else if (result.reason === 'no-pin') {
-      setMessage('The PIN has not been set up yet.');
+      setMessage('The PIN is not ready yet.');
     } else {
       setMessage('Something went wrong. Please try again.');
     }

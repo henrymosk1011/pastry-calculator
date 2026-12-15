@@ -21,8 +21,8 @@ interface NumberFieldProps {
   canBeEmpty?: boolean;
   placeholder?: string;
   className?: string;
-  /** Put the unit word under the number instead of beside it. For narrow cards. */
-  stacked?: boolean;
+  /** Show two places when she is not typing, like 0.50. For prices. */
+  money?: boolean;
   id?: string;
   testId?: string;
 }
@@ -42,11 +42,11 @@ export function NumberField({
   canBeEmpty = false,
   placeholder,
   className = '',
-  stacked = false,
+  money = false,
   id,
   testId,
 }: NumberFieldProps) {
-  const show = (v: number | null) => (v == null ? '' : plainNumber(v, places));
+  const show = (v: number | null) => (v == null ? '' : money ? v.toFixed(2) : plainNumber(v, places));
   // What she is typing right now, and the last number that typing sent out.
   const [typed, setTyped] = useState<string | null>(null);
   const [sent, setSent] = useState<number | null>(value);
@@ -54,14 +54,15 @@ export function NumberField({
   // Leave her typing alone. Only rewrite the box when the number changed some other way,
   // such as the plus button or a change of batch size.
   const text = typed != null && sameAsSent ? typed : show(value);
+  const beside = Boolean(before || after);
 
   return (
     <label
-      className={`flex min-h-14 ${stacked ? 'flex-col justify-center' : 'gap-1'} items-center rounded-2xl border-2 border-edge bg-paper px-3 text-xl font-semibold focus-within:border-accent focus-within:outline-3 focus-within:outline-accent ${className}`}
+      className={`flex min-h-14 items-center justify-center ${beside ? 'gap-1.5 px-2' : 'px-3'} rounded-2xl border-2 border-edge bg-paper text-xl font-semibold focus-within:border-accent focus-within:outline-3 focus-within:outline-accent ${className}`}
     >
       <span className="sr-only">{label}</span>
       {before && (
-        <span className="text-soft" aria-hidden="true">
+        <span className="shrink-0 text-soft" aria-hidden="true">
           {before}
         </span>
       )}
@@ -77,8 +78,11 @@ export function NumberField({
         spellCheck={false}
         placeholder={placeholder}
         value={text}
-        className={`min-w-0 bg-transparent text-center text-xl font-semibold text-ink outline-none placeholder:font-normal placeholder:text-soft ${
-          stacked ? 'w-full pt-1' : 'flex-1 py-2'
+        // With a unit or a dollar sign beside it, the box is only as wide as the number,
+        // so the two sit together in the middle on one line: "200 g".
+        style={beside ? { width: `${Math.max(text.length, placeholder?.length ?? 0, 1) + 0.4}ch` } : undefined}
+        className={`min-w-0 bg-transparent py-2 text-center text-xl font-semibold text-ink outline-none placeholder:font-normal placeholder:text-soft ${
+          beside ? 'max-w-full shrink' : 'flex-1'
         }`}
         onFocus={(event) => {
           setTyped(show(value));
@@ -113,7 +117,7 @@ export function NumberField({
         }}
       />
       {after && (
-        <span className={`shrink-0 text-lg font-normal text-soft ${stacked ? 'pb-1 leading-tight' : ''}`} aria-hidden="true">
+        <span className="shrink-0 whitespace-nowrap text-base font-normal text-soft" aria-hidden="true">
           {after}
         </span>
       )}
@@ -137,7 +141,7 @@ export function StepButton({ direction, word, label, onPress, testId }: StepButt
       aria-label={label}
       onClick={onPress}
       data-testid={testId}
-      className={buttonClass('secondary', 'min-w-[5.25rem] flex-col gap-0 px-2 text-base')}
+      className={buttonClass('secondary', 'w-[4.5rem] shrink-0 flex-col gap-0 px-0! text-base')}
     >
       {direction === 1 ? <PlusIcon /> : <MinusIcon />}
       <span>{word}</span>
@@ -340,24 +344,27 @@ export function PhotoButtons({ onPhoto, children }: { onPhoto: (photoId: string)
   );
 }
 
-/** A row of choices where exactly one is picked, like Single, Double, Triple. */
+/** A row of choices where exactly one is picked, like 1x, 2x, 3x. */
 export function Choices<T extends string | number>({
   label,
   options,
   value,
   onChange,
   columns = 'grid-cols-3',
+  compact = false,
   testId,
 }: {
   label: string;
-  options: { value: T; label: string }[];
+  options: { value: T; label: ReactNode }[];
   value: T | null;
   onChange: (value: T) => void;
   columns?: string;
+  /** Less space around each choice, so two short lines of words fit on a phone. */
+  compact?: boolean;
   testId?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`grid gap-2 ${columns}`}>
+    <div role="radiogroup" aria-label={label} className={`grid ${compact ? 'gap-1.5' : 'gap-2'} ${columns}`}>
       {options.map((option) => {
         const picked = option.value === value;
         return (
@@ -368,7 +375,7 @@ export function Choices<T extends string | number>({
             aria-checked={picked}
             data-testid={testId ? `${testId}-${option.value}` : undefined}
             onClick={() => onChange(option.value)}
-            className={`min-h-14 rounded-2xl border-2 px-2 py-2 text-lg font-semibold leading-tight transition active:scale-[0.98] ${
+            className={`min-h-14 rounded-2xl border-2 ${compact ? 'px-0.5' : 'px-2'} py-2 text-lg font-semibold leading-tight transition active:scale-[0.98] ${
               picked ? 'border-accent bg-accent text-white' : 'border-edge bg-paper text-ink'
             }`}
           >

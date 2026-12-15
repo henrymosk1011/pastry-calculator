@@ -45,6 +45,21 @@ button {
   cursor: pointer;
 }
 
+/* When words must wrap, split them into even lines and never leave one word alone.
+   This only changes how lines are split. It never makes one line text wrap. */
+h1,
+h2,
+button,
+a,
+label,
+dt {
+  text-wrap-style: balance;
+}
+
+p {
+  text-wrap-style: pretty;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 3px;

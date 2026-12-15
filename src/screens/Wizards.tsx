@@ -182,7 +182,7 @@ export function AddIngredient() {
       <Question
         {...common}
         step={1}
-        question="What is it called?"
+        question="What is the name?"
         hint="For example: Butter, Walnuts, Apricot jam."
         onNext={() => (name ? move(2) : setProblem('Please type a name first.'))}
       >
@@ -209,15 +209,16 @@ export function AddIngredient() {
       <Question
         {...common}
         step={2}
-        question={`How much does one package of ${name} cost?`}
+        question={`What is the price of 1 package of ${name}?`}
         onBack={() => move(1)}
         onNext={() => (draft.price != null ? move(3) : setProblem('Please type the price first.'))}
       >
         <NumberField
-          label="Price of one package, in dollars"
+          label="Price of 1 package, in dollars"
           value={draft.price}
           onChange={(price) => update({ price })}
           before="$"
+          money
           canBeEmpty
           placeholder="0.00"
           className="max-w-56 text-2xl"
@@ -232,17 +233,17 @@ export function AddIngredient() {
       <Question
         {...common}
         step={3}
-        question="How much is in one package?"
-        hint="Look on the package. Type the number, then tap how it is measured."
+        question="How much is in 1 package?"
+        hint="Look at the package. Type the number. Then choose the unit."
         onBack={() => move(2)}
         onNext={() => {
           if (!(draft.packAmount != null && draft.packAmount > 0)) return setProblem('Please type the number on the package first.');
-          if (!draft.pack) return setProblem('Please tap how it is measured.');
+          if (!draft.pack) return setProblem('Please choose the unit.');
           move(4);
         }}
       >
         <NumberField
-          label="Amount in one package"
+          label="Amount in 1 package"
           value={draft.packAmount}
           onChange={(packAmount) => update({ packAmount })}
           canBeEmpty
@@ -251,7 +252,7 @@ export function AddIngredient() {
           testId="answer-size"
         />
         <Choices<PackChoice>
-          label="Measured in"
+          label="Unit"
           value={draft.pack}
           onChange={(pack) => update({ pack })}
           options={PACK_CHOICES}
@@ -267,10 +268,10 @@ export function AddIngredient() {
       {...common}
       step={4}
       question={`Add a photo of the ${name} package?`}
-      hint="You can skip this and add a photo later."
+      hint="You do not need a photo now. You can add it later."
       onBack={() => move(3)}
       onNext={finish}
-      nextLabel={draft.photoId ? `Add ${name}` : `Skip the photo and add ${name}`}
+      nextLabel={draft.photoId ? `Add ${name}` : `Add ${name} without a photo`}
     >
       {draft.photoId && <Picture photoId={draft.photoId} art="jar" className="mx-auto mb-4 h-44 w-44 rounded-3xl" />}
       <PhotoButtons onPhoto={(photoId) => update({ photoId })} />
@@ -302,7 +303,7 @@ function AmountBoxes({ ing, answer, onChange }: { ing: Ingredient; answer: Amoun
       />
       {units.length > 1 && (
         <Choices<Unit>
-          label="Measured in"
+          label="Unit"
           value={unit}
           onChange={(next) => onChange({ amount: answer.amount, unit: next })}
           options={units.map((u) => ({ value: u, label: unitName(u, ing) }))}
@@ -441,7 +442,7 @@ export function AddPastry() {
       <Question
         {...common}
         step={1}
-        question="What is the pastry called?"
+        question="What is the name of the pastry?"
         onNext={() => (name ? move(2) : setProblem('Please type a name first.'))}
       >
         <label htmlFor="pastry-name" className="sr-only">
@@ -467,12 +468,12 @@ export function AddPastry() {
       <Question
         {...common}
         step={2}
-        question={`How many does one batch of ${name} make?`}
+        question={`How many ${name} do you make in 1 batch?`}
         onBack={() => move(1)}
         onNext={() => (draft.makes != null && draft.makes >= 1 ? move(3) : setProblem('Please type how many first.'))}
       >
         <NumberField
-          label="How many one batch makes"
+          label="How many you make in 1 batch"
           value={draft.makes}
           onChange={(makes) => update({ makes: makes == null ? null : Math.round(makes) })}
           places={0}
@@ -490,10 +491,10 @@ export function AddPastry() {
       <Question
         {...common}
         step={3}
-        question="Which ingredients go in it?"
-        hint="Tap each one that goes in. Tap again to take it off."
+        question="Which ingredients are in it?"
+        hint="Tap every ingredient you use. Tap again to remove it."
         onBack={() => move(2)}
-        onNext={() => (chosen.length > 0 ? move(4) : setProblem('Please tap at least one ingredient.'))}
+        onNext={() => (chosen.length > 0 ? move(4) : setProblem('Please tap 1 ingredient or more.'))}
       >
         <PickList
           list={mine}
@@ -517,7 +518,7 @@ export function AddPastry() {
       <Question
         {...common}
         step={draft.step}
-        question={`How much ${ing.name} goes in one batch?`}
+        question={`How much ${ing.name} is in 1 batch?`}
         onBack={() => move(draft.step - 1)}
         onNext={() => (answer.amount != null ? move(draft.step + 1) : setProblem('Please type the amount first.'))}
       >
@@ -533,10 +534,10 @@ export function AddPastry() {
       {...common}
       step={total}
       question={`Add a photo of ${name}?`}
-      hint="You can skip this and add a photo later."
+      hint="You do not need a photo now. You can add it later."
       onBack={() => move(draft.step - 1)}
       onNext={finish}
-      nextLabel={draft.photoId ? `Add ${name}` : `Skip the photo and add ${name}`}
+      nextLabel={draft.photoId ? `Add ${name}` : `Add ${name} without a photo`}
     >
       {draft.photoId && <Picture photoId={draft.photoId} art="pastry" className="mx-auto mb-4 h-44 w-44 rounded-3xl" />}
       <PhotoButtons onPhoto={(photoId) => update({ photoId })} />
@@ -571,7 +572,7 @@ export function AddToPastry({ id }: { id: string }) {
         {...common}
         step={1}
         question="Which ingredient?"
-        hint={available.length === 0 ? 'Every ingredient you have is already in this pastry.' : 'Tap the one to add.'}
+        hint={available.length === 0 ? 'All your ingredients are already in this pastry.' : 'Tap the ingredient you want to add.'}
         onNext={() => setProblem('Please tap an ingredient first.')}
       >
         <PickList
@@ -594,7 +595,7 @@ export function AddToPastry({ id }: { id: string }) {
     <Question
       {...common}
       step={2}
-      question={`How much ${ing.name} goes in one batch?`}
+      question={`How much ${ing.name} is in 1 batch?`}
       onBack={() => {
         setProblem(null);
         setPicked(null);

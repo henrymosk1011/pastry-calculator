@@ -97,7 +97,7 @@ export const CameraIcon = ({ size }: { size?: number }) => (
 
 export function SaveStatus() {
   const { status } = useStore();
-  const text = status === 'saved' ? 'Saved' : status === 'saving' ? 'Saving' : 'Not sent yet';
+  const text = status === 'saved' ? 'Saved' : status === 'saving' ? 'Saving' : 'Saved on this device';
   return (
     <p className="flex items-center gap-1 text-base text-soft" data-testid="save-status" data-status={status}>
       {status === 'saved' && <CheckIcon size={20} />}
@@ -111,7 +111,7 @@ export function OfflineNote() {
   if (status !== 'offline') return null;
   return (
     <p role="status" className="mb-4 rounded-2xl border-2 border-edge bg-paper px-4 py-3 text-base text-ink" data-testid="offline-note">
-      No internet right now. Keep going. Your changes are kept on this device and will be sent when the internet is back.
+      No internet now. You can keep working. Your changes are saved on this device. They will be sent when the internet is back.
     </p>
   );
 }

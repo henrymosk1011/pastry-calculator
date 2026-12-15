@@ -166,6 +166,9 @@ async function costTests(browser) {
   await check('1. Start: batch $4.72, 15¢ each', async () => {
     equal(await answer(page), 'Whole batch: $4.72, 15¢ each');
     equal(await count(page), '32', 'count');
+    equal(await text(page, 'batch-1'), '1x makes 32');
+    equal(await text(page, 'batch-2'), '2x makes 64');
+    equal(await text(page, 'batch-3'), '3x makes 96');
   });
 
   await check('2. Double: 64 rolls, $9.43, 15¢ each', async () => {
@@ -356,6 +359,46 @@ async function layoutTests(browser) {
     const wide = name === 'ipadLandscape';
     await page.screenshot({ path: `${SHOTS}${name}-2-pastry.png` });
 
+    await check('every amount and its unit sit together on one line, on 1x, 2x and 3x', async () => {
+      for (const times of [1, 2, 3]) {
+        await page.getByTestId(`batch-${times}`).click();
+        const problems = await page.$$eval('input[data-testid^="amount-"]', (inputs) =>
+          inputs.flatMap((input) => {
+            const unit = input.nextElementSibling;
+            const box = input.closest('label');
+            const a = input.getBoundingClientRect();
+            const b = unit.getBoundingClientRect();
+            const c = box.getBoundingClientRect();
+            const name = `${input.dataset.testid} "${input.value} ${unit.textContent}"`;
+            const found = [];
+            if (Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) > 4) found.push(`${name} is on two lines`);
+            if (b.left < a.right - 1) found.push(`${name} overlaps`);
+            if (b.left - a.right > 12) found.push(`${name} has a gap of ${Math.round(b.left - a.right)} px`);
+            if (a.left < c.left + 2 || b.right > c.right - 2) found.push(`${name} does not fit in its box`);
+            if (input.scrollWidth > input.clientWidth + 1) found.push(`${name} is cut off`);
+            if (b.height > 34) found.push(`${name} unit wraps`);
+            return found;
+          }),
+        );
+        equal(problems.join('; '), '', `problems on ${times}x`);
+      }
+      for (const times of [1, 2, 3]) {
+        const h = (await page.getByTestId(`batch-makes-${times}`).boundingBox()).height;
+        truthy(h < 34, `"makes" on the ${times}x button is on two lines`);
+      }
+      await page.getByTestId('price').fill('0.50');
+      for (const dt of await page.locator('[data-testid="keep"] dt').all()) {
+        truthy((await dt.boundingBox()).height < 34, `"${await dt.innerText()}" is on two lines`);
+      }
+      await page.getByTestId('price').fill('');
+      await page.getByTestId('batch-3').click();
+      await page.getByTestId('ingredient-vanilla-sugar').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.screenshot({ path: `${SHOTS}${name}-2-pastry-3x.png` });
+      await page.getByTestId('batch-1').click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await waitSaved(page);
+    });
+
     if (!wide) {
       await check('the result bar is pinned to the bottom, with big and small text', async () => {
         const bar = page.getByTestId('result-bar');
@@ -365,6 +408,8 @@ async function layoutTests(browser) {
         const big = await page.getByTestId('bar-each').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
         const small = await page.getByTestId('bar-batch').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
         truthy(big > small && small >= 18, `big ${big}px, small ${small}px`);
+        const eachHeight = (await page.getByTestId('bar-each').boundingBox()).height;
+        truthy(eachHeight < big * 1.5, `"15¢ each" is on two lines (${eachHeight}px tall)`);
         equal(await page.getByTestId('result-panel').isVisible(), false, 'side panel hidden');
       });
 
@@ -506,7 +551,7 @@ async function savingTests(browser) {
     await fill(page, 'amount-butter', 120);
     await page.getByTestId('quick-10').click();
     await page.waitForSelector('[data-testid="offline-note"]');
-    equal(await text(page, 'save-status'), 'Not sent yet');
+    equal(await text(page, 'save-status'), 'Saved on this device');
     equal(await answer(page), 'Whole batch: $8.82, 44¢ each');
     await page.reload();
     await page.waitForSelector('[data-testid="count"]');
@@ -635,7 +680,7 @@ async function ingredientTests(browser) {
     await page.getByTestId('confirm-yes').click();
     await page.waitForSelector('[data-testid="toast"]');
     equal(await page.getByTestId('ingredient-row-flour').count(), 0, 'flour is gone from the list');
-    equal(await text(page, 'toast-action'), 'Put it back');
+    equal(await text(page, 'toast-action'), 'Undo');
     await page.getByTestId('toast-action').click();
     equal(await page.getByTestId('ingredient-row-flour').count(), 1, 'flour is back');
   });
@@ -661,12 +706,12 @@ async function ingredientTests(browser) {
     truthy((await page.locator('[role=alert]').innerText()).includes('Please type a name'), 'no hint for an empty name');
     await page.getByTestId('answer-name').fill('Walnuts');
     await page.getByTestId('question-next').click();
-    equal(await text(page, 'question'), 'How much does one package of Walnuts cost?');
+    equal(await text(page, 'question'), 'What is the price of 1 package of Walnuts?');
     await fill(page, 'answer-price', '6.50');
     // A refresh in the middle of the questions keeps the answers.
     await page.reload();
     await page.waitForSelector('[data-testid="answer-price"]');
-    equal(await page.getByTestId('answer-price').inputValue(), '6.5');
+    equal(await page.getByTestId('answer-price').inputValue(), '6.50');
     await page.getByTestId('question-next').click();
     await fill(page, 'answer-size', 8);
     await page.getByTestId('answer-unit-oz').click();
@@ -720,14 +765,14 @@ async function ingredientTests(browser) {
     await page.getByTestId('pick-sugar').click();
     await page.getByTestId('question-next').click();
     equal(await text(page, 'question-count'), 'Question 4 of 7');
-    equal(await text(page, 'question'), 'How much Butter goes in one batch?');
+    equal(await text(page, 'question'), 'How much Butter is in 1 batch?');
     await fill(page, 'answer-amount', 120);
     await page.getByTestId('question-next').click();
-    equal(await text(page, 'question'), 'How much Sugar goes in one batch?');
+    equal(await text(page, 'question'), 'How much Sugar is in 1 batch?');
     await fill(page, 'answer-amount', 0.5);
     await page.getByTestId('answer-unit-cup').click();
     await page.getByTestId('question-next').click();
-    equal(await text(page, 'question'), 'How much Walnuts goes in one batch?');
+    equal(await text(page, 'question'), 'How much Walnuts is in 1 batch?');
     await fill(page, 'answer-amount', 1);
     await page.getByTestId('answer-unit-cup').click();
     await page.getByTestId('question-next').click();

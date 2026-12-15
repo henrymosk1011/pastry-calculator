@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "pastry-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e41cf06f-f9e3-489f-a3de-f8785cb6a88c",
       "migrations_dir": "migrations"
     }
   ],
